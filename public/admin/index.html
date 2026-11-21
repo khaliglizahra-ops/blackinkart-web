@@ -283,9 +283,36 @@
         function loggedIn() {
           try { return !!localStorage.getItem('gotrue.user'); } catch (e) { return false; }
         }
-        function sync() { link.hidden = !loggedIn(); }
+        // Üst çubukta "İçerikler" ve "Medya"nın yanına, aynı görünümde bir
+        // "Ziyaretçiler" düğmesi ekler. Üst çubuk bulunamazsa sol alttaki küçük
+        // bağlantı yedek olarak görünür.
+        var ICON =
+          '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>';
+        function addHeaderButton() {
+          if (document.getElementById('bia-visitors-nav')) return true;
+          var media = Array.prototype.find.call(
+            document.querySelectorAll('#nc-root header li > button, #nc-root header li > a'),
+            function (b) { return /Medya/.test(b.textContent); }
+          );
+          if (!media) return false;
+          var li = document.createElement('li');
+          li.id = 'bia-visitors-nav';
+          var a = document.createElement('a');
+          a.href = '/admin/ziyaretciler.html';
+          a.className = media.className;
+          var iconWrap = media.querySelector('span');
+          a.innerHTML =
+            '<span class="' + (iconWrap ? iconWrap.className : '') + '">' + ICON + '</span>Ziyaretçiler';
+          li.appendChild(a);
+          media.parentElement.parentElement.insertBefore(li, media.parentElement.nextSibling);
+          return true;
+        }
+        function sync() {
+          var inHeader = loggedIn() && addHeaderButton();
+          link.hidden = !loggedIn() || inHeader;
+        }
         sync();
-        setInterval(sync, 2000);
+        setInterval(sync, 1000);
       })();
     </script>
   </body>
