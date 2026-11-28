@@ -175,8 +175,8 @@ export async function getFaq(lang: Lang, topic: FaqTopic): Promise<FaqItem[]> {
   const piercingMaterial: FaqItem = {
     q: L('İlk piercing için hangi takı malzemesi uygun?', 'Which jewellery material suits a first piercing?'),
     a: L(
-      'İlk delimde titanyum ya da doğru standarttaki 316L cerrahi çelik kullanılmasını öneriyoruz.',
-      'For a first piercing we recommend titanium or surgical steel of the right standard (316L).'
+      'İlk delimde ASTM F136 titanyum ya da doğru standarttaki 316L cerrahi çelik kullanılmasını öneriyoruz.',
+      'For a first piercing we recommend ASTM F136 titanium or surgical steel of the right standard (316L).'
     ),
     link: { href: await guide('/piercing/piercing-malzemeleri'), label: L('Piercing malzemeleri', 'Piercing materials') },
   };

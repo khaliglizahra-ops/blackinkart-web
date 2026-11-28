@@ -8,7 +8,7 @@ const lang = langFromPath(Astro.url.pathname);
 const en = lang === 'en';
 const base = site.jewelryShopUrl.replace(/\/$/, '') + (en ? '/en/category' : '/kategori');
 const links = [
-  { path: 'titanyum-piercingler', tr: 'Titanyum piercing', en: 'Titanium piercings', trNote: 'implant sınıfı titanyum, tüm bölgeler', enNote: 'implant-grade titanium, every placement' },
+  { path: 'titanyum-piercingler', tr: 'Titanyum piercing', en: 'Titanium piercings', trNote: 'ASTM F136 implant titanyum, tüm bölgeler', enNote: 'ASTM F136 implant-grade titanium, every placement' },
   { path: 'cerrahi-celik-piercingler', tr: 'Cerrahi çelik piercing', en: 'Surgical steel piercings', trNote: '316L, iyileşmiş delikler için', enNote: '316L, for healed piercings' },
   { path: 'halka-piercing/titanyum', tr: 'Titanyum halka piercing', en: 'Titanium ring piercings', trNote: 'clicker, segment ve at nalı', enNote: 'clicker, segment and horseshoe' },
   { path: 'nipple-piercing/titanyum', tr: 'Titanyum nipple piercing', en: 'Titanium nipple piercings', trNote: 'düz bar', enNote: 'straight bars' },

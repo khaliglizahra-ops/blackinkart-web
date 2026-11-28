@@ -3,7 +3,7 @@ title: "Piercing Materials: Titanium, Surgical Steel and Bioplast"
 translationKey: "piercing-materials"
 description: "Comparing titanium, 316L surgical steel and bioplast (PTFE) piercing jewellery, and the right choice for a first piercing."
 order: 2
-updatedAt: "2026-10-08"
+updatedAt: "2026-11-28"
 heroImage: "/images/piercing/kulak/kulak-02.jpg"
 ---
 
@@ -11,7 +11,7 @@ The material of your jewellery directly affects how you heal. We use three main 
 
 ## Titanium
 
-Because it is biocompatible and nickel-free, titanium is a first-class material for medical implants and for piercings. It is noticeably lighter than steel jewellery (by about 50%). Since it carries the lowest risk of an allergic reaction, it is especially recommended for a first piercing.
+Because it is biocompatible and nickel-free, titanium is a first-class material for medical implants and for piercings. It is noticeably lighter than steel jewellery (by about 50%). Since it carries the lowest risk of an allergic reaction, it is especially recommended for a first piercing. The titanium we use is ASTM F136, the implant standard.
 
 ## 316L surgical steel
 

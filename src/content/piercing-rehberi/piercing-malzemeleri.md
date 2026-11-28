@@ -3,7 +3,7 @@ title: "Piercing Malzemeleri: Titanyum, Cerrahi Çelik ve Bioplastik"
 translationKey: "piercing-materials"
 description: "Titanyum, 316L cerrahi çelik ve bioplastik (PTFE) piercing malzemelerinin karşılaştırması ve ilk delim için doğru seçim."
 order: 2
-updatedAt: "2026-10-08"
+updatedAt: "2026-11-28"
 heroImage: "/images/piercing/kulak/kulak-02.jpg"
 ---
 
@@ -11,7 +11,7 @@ Piercing takısının malzemesi iyileşme sürecinizi doğrudan etkiler. Stüdyo
 
 ## Titanyum
 
-Titanyum, biyo-uyumluluğu ve nikel içermemesi nedeniyle tıbbi implantlarda ve piercinglerde kullanmak için birinci sınıf bir malzemedir. Çelik takılara göre hissedilir bir hafifliğe (%50) sahiptir. Alerjik reaksiyon için minimum risk oluşturduğundan ilk delimde özellikle tavsiye edilir.
+Titanyum, biyo-uyumluluğu ve nikel içermemesi nedeniyle tıbbi implantlarda ve piercinglerde kullanmak için birinci sınıf bir malzemedir. Çelik takılara göre hissedilir bir hafifliğe (%50) sahiptir. Alerjik reaksiyon için minimum risk oluşturduğundan ilk delimde özellikle tavsiye edilir. Kullandığımız titanyum, implant standardı olan ASTM F136 titanyumdur.
 
 ## 316L Cerrahi çelik
 
