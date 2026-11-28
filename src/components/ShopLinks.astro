@@ -17,6 +17,13 @@ const links = [
   { path: 'kulak-piercing/industrial/titanyum', tr: 'Titanyum industrial piercing', en: 'Titanium industrial piercings', trNote: '37 mm bar', enNote: '37 mm bar' },
   { path: 'surface-piercing/titanyum', tr: 'Titanyum surface piercing', en: 'Titanium surface piercings', trNote: 'surface bar', enNote: 'surface bars' },
 ];
+// Piercingland's question pages, live 28 Nov 2026; linked here on Hüseyin's word ("Black Ink Art sitesine de bağlantı ekle", 28 Nov 2026).
+const shop = site.jewelryShopUrl.replace(/\/$/, '');
+const pages = [
+  { tr: 'Piercing modelleri ve çeşitleri', en: 'Piercing types', trHref: '/piercing-modelleri', enHref: '/en/piercing-types', trNote: 'bölgeye göre piercing adları, iyileşme süresi', enNote: 'piercings by area, healing time' },
+  { tr: 'Titanyum mu, çelik mi?', en: 'Titanium or steel?', trHref: '/materyaller', enHref: '/en/materials', trNote: 'piercing malzemelerinin karşılaştırması', enNote: 'piercing materials compared' },
+  { tr: 'Ankara piercing', en: 'Piercing in Ankara', trHref: '/ankara-piercing', enHref: '/en/piercing-in-ankara', trNote: 'delim ücretleri, saatler, randevu', enNote: 'fees, opening hours, booking' },
+];
 ---
 
 <div class="shop-links container">
@@ -30,6 +37,12 @@ const links = [
     {links.map((l) => (
       <li>
         <a href={`${base}/${l.path}`} target="_blank" rel="noopener">{en ? l.en : l.tr}</a>
+        <span>{en ? l.enNote : l.trNote}</span>
+      </li>
+    ))}
+    {pages.map((l) => (
+      <li>
+        <a href={`${shop}${en ? l.enHref : l.trHref}`} target="_blank" rel="noopener">{en ? l.en : l.tr}</a>
         <span>{en ? l.enNote : l.trNote}</span>
       </li>
     ))}
