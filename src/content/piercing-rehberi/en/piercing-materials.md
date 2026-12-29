@@ -3,7 +3,7 @@ title: "Piercing Materials: Titanium, Surgical Steel and Bioplast"
 translationKey: "piercing-materials"
 description: "Comparing titanium, 316L surgical steel and bioplast (PTFE) piercing jewellery, and the right choice for a first piercing."
 order: 2
-updatedAt: "2026-11-28"
+updatedAt: "2026-12-29"
 heroImage: "/images/piercing/kulak/kulak-02.jpg"
 ---
 
@@ -21,12 +21,12 @@ Unfortunately, cheaper, lower-quality steel piercings are also on the market, an
 
 ## Bioplast (PTFE)
 
-Because its surface is extremely smooth, bioplast (polytetrafluoroethylene) stops foreign matter and wound fluid from sticking to it. That lets you get through the healing of a first piercing with minimal trouble.
+Because its surface is extremely smooth, bioplast (polytetrafluoroethylene) stops foreign matter and wound fluid from sticking to it. Titanium is still what we normally recommend. We use bioplast in special cases: for healing problems such as bumps, or where a metal piercing isn't allowed.
 
-- **It is flexible.** It is recommended especially for the tongue and lip, as it does not harm tooth enamel or gums.
-- **It is comfortable in areas that move.** Its high mobility makes it comfortable in the navel, nipple and genital areas.
+- **It is flexible.** It is softer than metal.
+- **It is comfortable in areas that move.** It bends as you move.
 - **It can be nearly invisible.** Its transparent models give minimum visibility when you want it.
-- **It does not conduct electricity.** It can stay in during surgery, X-rays, CT scans and MRIs. Using bioplast to protect a fresh piercing that risks closing lets you sit exams such as university entrance or the KPSS.
-- **It helps with keloids.** With proper care, faster results are possible in keloid treatment.
+- **It is not metal.** It is used where a metal piercing isn't allowed, such as an MRI scan, an exam or prison. It may not be accepted everywhere, so ask about the rules before you go. Before an MRI, X-ray, CT scan or surgery, always tell the hospital staff about your piercing. They decide whether it can stay in.
+- **It helps with keloids.** We use it in place of metal jewellery during bump and keloid care (see [bumps and keloids](/en/piercing/bumps-and-keloids)).
 
-**In short:** titanium for a first piercing; bioplast for sensitive and moving areas and for the keloid process. Surgical steel is safe only at the correct 316L standard.
+**In short:** we recommend titanium. Bioplast is for healing problems and for situations where a metal piercing isn't allowed. Surgical steel is safe only at the correct 316L standard.

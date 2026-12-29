@@ -23,4 +23,4 @@ photos:
 
 Göbek piercingi, en uzun iyileşme süreçlerinden birine sahiptir çünkü bölge kıyafetle sürekli temas hâlindedir. Delimden sonra en az **2 ay** yüksek bel veya sürtünmeye sebep olacak kıyafetlerden kaçınılması önerilir.
 
-Bu bölgenin hareketli doğası nedeniyle bioplastik takı, ilk delimde iyileşmeyi kolaylaştırabilir (bkz. [Piercing Malzemeleri](/piercing/piercing-malzemeleri)). Bakım rutini için [Piercing Bakımı](/piercing/piercing-bakimi) sayfamıza göz atın.
+Göbekte **titanyum** takı öneriyoruz. Bioplastiği bump gibi iyileşme sorunlarında ya da metal piercinge izin verilmeyen durumlarda kullanıyoruz. Ayrıntıları [Piercing Malzemeleri](/piercing/piercing-malzemeleri) sayfasında. Bakım rutini için [Piercing Bakımı](/piercing/piercing-bakimi) sayfamıza göz atın.

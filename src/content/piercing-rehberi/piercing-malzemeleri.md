@@ -3,7 +3,7 @@ title: "Piercing Malzemeleri: Titanyum, Cerrahi Çelik ve Bioplastik"
 translationKey: "piercing-materials"
 description: "Titanyum, 316L cerrahi çelik ve bioplastik (PTFE) piercing malzemelerinin karşılaştırması ve ilk delim için doğru seçim."
 order: 2
-updatedAt: "2026-11-28"
+updatedAt: "2026-12-29"
 heroImage: "/images/piercing/kulak/kulak-02.jpg"
 ---
 
@@ -21,12 +21,12 @@ Maalesef piyasada daha ucuz, düşük kaliteli çelikten yapılmış piercingler
 
 ## Bioplastik (PTFE)
 
-Bioplastik (politetrafloroetilen), yüzeyinin son derece pürüzsüz olması nedeniyle yabancı maddelerin ve yara sıvısının yapışmasını engeller. Bu sayede ilk delimde iyileşme sürecini minimum ve sorunsuz geçirmenizi sağlar.
+Bioplastik (politetrafloroetilen), yüzeyinin son derece pürüzsüz olması nedeniyle yabancı maddelerin ve yara sıvısının yapışmasını engeller. Her zamanki önerimiz titanyumdur. Bioplastiği özel durumlarda kullanıyoruz: bump gibi iyileşme sorunlarında ya da metal piercinge izin verilmeyen yerlerde.
 
-- **Esnektir.** Özellikle dil ve dudak bölgelerinde diş minesine ve diş etine zarar vermediği için tavsiye edilir.
-- **Hareketli bölgelerde rahattır.** Hareket kabiliyeti yüksek olduğundan göbek, meme ucu ve genital bölgelerde kullanım rahatlığı sağlar.
+- **Esnektir.** Metale göre daha yumuşaktır.
+- **Hareketli bölgelerde rahattır.** Hareketle birlikte esner.
 - **Görünmezdir.** Şeffaf modelleri sayesinde istenildiğinde minimum görünürlük sağlar.
-- **Elektriği iletmez.** Cerrahi operasyonlar, X-Ray, CT ve MRI sırasında takılı kalabilir. Kapanma riski olan yeni delinmiş piercinglerinizi bioplastikle koruyarak üniversite, KPSS gibi sınavlara girebilirsiniz.
-- **Keloid sürecinde yardımcıdır.** Bakımla birlikte keloid tedavisinde daha hızlı sonuç almak mümkündür.
+- **Metal değildir.** MR, sınav, cezaevi gibi metal piercinge izin verilmeyen durumlarda kullanılır. Her yerde kabul edilmeyebilir, gitmeden önce kuralı sorun. MR, röntgen, tomografi ya da ameliyat öncesinde piercinginizi mutlaka hastane görevlilerine söyleyin. Takılı kalıp kalmayacağına onlar karar verir.
+- **Keloid sürecinde yardımcıdır.** Bump ve keloid bakımında metal takının yerine kullanıyoruz (bkz. [Bump ve Keloid](/piercing/bump-ve-keloid)).
 
-**Özet:** İlk delim için titanyum, hassas ve hareketli bölgeler ile keloid süreci için bioplastik öneriyoruz. Cerrahi çelik yalnızca doğru 316L standardında güvenlidir.
+**Özet:** Titanyum öneriyoruz. Bioplastik, iyileşme sorunları ve metal piercinge izin verilmeyen durumlar içindir. Cerrahi çelik yalnızca doğru 316L standardında güvenlidir.

@@ -20,6 +20,8 @@ photos:
   - "/images/piercing/dudak/dudak-10.jpg"
 ---
 
-The lip area offers a wide range, from single piercings such as **labret, Medusa, Monroe and Madonna** to multiple combinations like **snake bites, angel bites, shark bites** and the legendary **T-Rex bites**. Because of the risk of contact with the gums and tooth enamel, **bioplast** jewellery is often recommended here — see [piercing materials](/en/piercing/piercing-materials).
+The lip area offers a wide range, from single piercings such as **labret, Medusa, Monroe and Madonna** to multiple combinations like **snake bites, angel bites, shark bites** and the legendary **T-Rex bites**.
+
+We recommend **titanium** jewellery for lip piercings. We use **bioplast** in special cases: for healing problems such as bumps, or where a metal piercing isn't allowed, such as an MRI scan, an exam or prison. Bioplast may not be accepted everywhere, so ask about the rules before you go. Before an MRI scan, always tell the hospital staff about your piercing. Our [piercing materials](/en/piercing/piercing-materials) page explains the differences.
 
 For placements that contact the inside of the mouth, using an antiseptic mouthwash during the first week and avoiding yeasted foods will speed up healing.

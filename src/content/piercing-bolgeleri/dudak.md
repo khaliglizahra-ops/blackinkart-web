@@ -21,6 +21,8 @@ photos:
   - "/images/piercing/dudak/dudak-10.jpg"
 ---
 
-Dudak bölgesi; **labret, Medusa, Monroe, Madonna** gibi tekli piercinglerden **snake bites, angel bites, shark bites** ve efsanevi **T-Rex bites** gibi çoklu kombinasyonlara kadar geniş bir yelpaze sunar. Diş etine ve diş minesine temas riski nedeniyle bu bölgede **bioplastik** takı sıklıkla önerilir — bkz. [Piercing Malzemeleri](/piercing/piercing-malzemeleri).
+Dudak bölgesi; **labret, Medusa, Monroe, Madonna** gibi tekli piercinglerden **snake bites, angel bites, shark bites** ve efsanevi **T-Rex bites** gibi çoklu kombinasyonlara kadar geniş bir yelpaze sunar.
+
+Dudakta **titanyum** takı öneriyoruz. **Bioplastik** takıyı özel durumlarda kullanıyoruz: bump gibi iyileşme sorunlarında ya da MR, sınav, cezaevi gibi metal piercinge izin verilmeyen yerlerde. Bioplastik her yerde kabul edilmeyebilir, gitmeden önce kuralı sorun. MR çekiminden önce piercinginizi mutlaka hastane görevlilerine söyleyin. Takılar arasındaki farkları [Piercing Malzemeleri](/piercing/piercing-malzemeleri) sayfasında anlattık.
 
 Ağız içi temas eden delimlerde ilk hafta antiseptik gargara yapılması ve mayalı gıdalardan kaçınılması iyileşmeyi hızlandırır.
