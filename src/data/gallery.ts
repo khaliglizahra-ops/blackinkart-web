@@ -69,6 +69,59 @@ const DIAGRAMS: Record<string, string[]> = {
   genital: [D + 'genital.jpg'],
 };
 
+/**
+ * Piercing yer şemaları (Hüseyin, 29 Aralık 2026). Bölge sayfasında eski nokta şemalarının üstünde görünür.
+ * Üzerlerinde piercingland.com.tr yazısı var; 1000 px civarı web kopyalarıdır, asıl dosyalar siteye konmaz.
+ */
+export type PlacementChart = { src: string; small: string; width: number; height: number; alt: { tr: string; en: string } };
+const chart = (name: string, width: number, height: number, tr: string, en: string): PlacementChart => ({
+  src: `/images/piercing/semalar/${name}.webp`,
+  small: `/images/piercing/semalar/${name}-600.webp`,
+  width,
+  height,
+  alt: { tr, en },
+});
+const FACE_CHART = chart('kas-ve-yuz-piercing-bolgeleri', 832, 1179,
+  'Kaş ve yüz piercing bölgeleri: eyebrow, horizontal eyebrow, bridge, vertical bridge, microdermal, surface (anti-eyebrow) ve cheek',
+  'Eyebrow and face piercing placements: eyebrow, horizontal eyebrow, bridge, vertical bridge, microdermal, surface (anti-eyebrow) and cheek');
+const BODY_CHART = chart('vucut-surface-dermal-piercing-bolgeleri', 1400, 1985,
+  'Vücut piercing bölgeleri: göbek, meme ucu, köprücük kemiği, göğüs, kalça, ense ve bel için surface ve microdermal noktaları',
+  'Body piercing placements: navel, nipple, collarbone, sternum, hip, nape and back dimple surface and microdermal points');
+const CHARTS: Record<string, PlacementChart[]> = {
+  ear: [chart('kulak-piercing-bolgeleri', 923, 1152,
+    'Kulak piercing bölgeleri: helix, forward helix, mid helix, flat, industrial, rook, daith, conch, snug, tragus, anti tragus, surface, lobe, stacked lobe ve transverse lobe',
+    'Ear piercing placements: helix, forward helix, mid helix, flat, industrial, rook, daith, conch, snug, tragus, anti-tragus, surface, lobe, stacked lobe and transverse lobe')],
+  nose: [chart('burun-piercing-bolgeleri', 831, 1178,
+    'Burun piercing bölgeleri: nostril, high nostril, septum, nasallang, mantis, austin bar, bridge, rhino, vertical bridge ve septril',
+    'Nose piercing placements: nostril, high nostril, septum, nasallang, mantis, austin bar, bridge, rhino, vertical bridge and septril')],
+  lip: [
+    chart('dudak-piercing-isimleri-1', 842, 1264,
+      'Dudak piercing isimleri: Monroe, Medusa, Ashley ve spider bites',
+      'Lip piercing names: Monroe, Medusa, Ashley and spider bites'),
+    chart('dudak-piercing-isimleri-2', 842, 1264,
+      'Dudak piercing isimleri: Jestrum, Madonna, labret ve snake bites',
+      'Lip piercing names: Jestrum, Madonna, labret and snake bites'),
+    chart('dudak-piercing-cesitleri-bites', 831, 1178,
+      'Dudak piercing çeşitleri: dolphin, angel, canine, cyber, shark, dahlia, viper, triangle ve T-rex bites, vertical labret, side labret ve horizontal lip',
+      'Lip piercing types: dolphin, angel, canine, cyber, shark, dahlia, viper, triangle and T-rex bites, vertical labret, side labret and horizontal lip'),
+  ],
+  tongue: [chart('dil-piercing-cesitleri', 1000, 1415,
+    'Dil ve ağız içi piercing çeşitleri: central tongue, venom, snake eyes, marley, uvula, smiley, double tongue, tongue tip, diamond, gum, triangle ve frowny',
+    'Tongue and oral piercing types: central tongue, venom, snake eyes, marley, uvula, smiley, double tongue, tongue tip, diamond, gum, triangle and frowny')],
+  eyebrow: [FACE_CHART],
+  cheek: [FACE_CHART],
+  navel: [BODY_CHART],
+  nipple: [BODY_CHART],
+  dermal: [BODY_CHART],
+  genital: [chart('kadin-genital-piercing-cesitleri', 1000, 1415,
+    'Kadın genital piercing çeşitleri çizimi: vertical hood, horizontal hood, inner ve outer labia, Princess Albertina, Christina ve fourchette',
+    'Illustration of female genital piercing types: vertical hood, horizontal hood, inner and outer labia, Princess Albertina, Christina and fourchette')],
+};
+
+export function areaCharts(translationKey: string | undefined): PlacementChart[] {
+  return (translationKey && CHARTS[translationKey]) || [];
+}
+
 export function areaDiagrams(translationKey: string | undefined): string[] {
   return (translationKey && DIAGRAMS[translationKey]) || [];
 }
