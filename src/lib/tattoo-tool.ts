@@ -7,10 +7,11 @@
  */
   import * as THREE from 'three';
   import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-  import { OBJLoader } from 'three/examples/jsm/loaders/OBJLoader.js';
   import { DecalGeometry } from 'three/examples/jsm/geometries/DecalGeometry.js';
-  import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
   import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+  import { loadBody, type Body } from './body/model';
+  import { layTattoo, pickSkin, type Hit } from './body/tattoo';
+  import { HANDLES, Poser, type HandleId } from './body/poser';
 
   const viewport = document.getElementById('viewport') as HTMLElement;
   const loadingEl = document.getElementById('loading') as HTMLElement;
@@ -41,11 +42,11 @@
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;
   controls.dampingFactor = 0.08;
-  controls.minDistance = 1.2;
-  controls.maxDistance = 9;
+  controls.minDistance = 0.8;
+  controls.maxDistance = 10;
   controls.enablePan = true;
   controls.panSpeed = 0.9;
-  controls.maxPolarAngle = Math.PI * 0.92;
+  controls.maxPolarAngle = Math.PI * 0.6;
   // shift + drag pans with the left button too — right-drag alone is undiscoverable
   renderer.domElement.addEventListener('pointerdown', (e) => {
     controls.mouseButtons.LEFT = e.shiftKey ? THREE.MOUSE.PAN : THREE.MOUSE.ROTATE;
@@ -61,165 +62,113 @@
     controls.update();
   }
 
-  // soft studio image-based lighting for believable skin falloff
+  // Stüdyo ışığı: yumuşak kutu ortamı + gölge düşüren ana ışık + soğuk dolgu + iki kenar ışığı.
+  // (Koyu sayfada açık hava HDRI'si gövdeyi sahneden kopuk gösterirdi.)
   const pmrem = new THREE.PMREMGenerator(renderer);
-  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.06).texture;
-  scene.environmentIntensity = 0.32;
+  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  scene.environmentIntensity = 0.2; // düşük: formu yandan gelen ana ışık ortaya çıkarır
 
-  scene.add(new THREE.HemisphereLight(0xdfe8f5, 0x2a1c12, 0.5));
-  const key = new THREE.DirectionalLight(0xfff4e8, 1.5);
-  key.position.set(2.2, 3.0, 3.6);
-  scene.add(key);
-  const fill = new THREE.DirectionalLight(0xcfe0ff, 0.45);
-  fill.position.set(-3.4, 1.2, 2.4);
-  scene.add(fill);
-  const rim = new THREE.DirectionalLight(0xf2a900, 0.9);
-  rim.position.set(-1.8, 2.4, -3.2);
-  scene.add(rim);
-  const rimWarm = new THREE.DirectionalLight(0xffd9a8, 0.55);
-  rimWarm.position.set(2.6, 1.2, -3.0);
-  scene.add(rimWarm);
+  // Işıklar kameranın yönüyle döner: sırta geçince de dövme aydınlık kalır.
+  const rig = new THREE.Group();
+  scene.add(rig);
+  const key = new THREE.DirectionalLight(0xfff0e0, 2.5);
+  key.position.set(2.8, 4.0, 2.8);
+  key.castShadow = true;
+  key.shadow.mapSize.setScalar(2048);
+  Object.assign(key.shadow.camera, { left: -1.8, right: 1.8, top: 1.9, bottom: -1.9, near: 1, far: 10 });
+  key.shadow.radius = 9;
+  key.shadow.intensity = 0.55; // el gölgesi uylukta leke gibi durmasın
+  key.shadow.bias = -0.0004;
+  key.shadow.normalBias = 0.012;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFShadowMap; // PCFSoft, radius ayarını yok sayar
+  rig.add(key, key.target);
+  const fill = new THREE.DirectionalLight(0xbcd0f0, 0.35);
+  fill.position.set(-3.4, 1.0, 2.6);
+  rig.add(fill, fill.target);
+  const rim = new THREE.DirectionalLight(0xffc070, 1.5);
+  rim.position.set(-2.2, 2.4, -3.0);
+  rig.add(rim, rim.target);
+  const rimWarm = new THREE.DirectionalLight(0xffe2c0, 1.0);
+  rimWarm.position.set(2.8, 1.4, -2.8);
+  rig.add(rimWarm, rimWarm.target);
 
   // ---------------------------------------------------------------- body model
-  let bodyMesh: THREE.Mesh | null = null;
-  let decal: THREE.Mesh | null = null;
-  let decalTexture: THREE.Texture | null = null;
-  let lastHit: { point: THREE.Vector3; normal: THREE.Vector3 } | null = null;
-  let textureAspect = 1;
-
-  const texLoader = new THREE.TextureLoader();
-  const skinColor = texLoader.load('/models/skin-color.jpg');
-  skinColor.colorSpace = THREE.SRGBColorSpace;
-  skinColor.wrapS = skinColor.wrapT = THREE.RepeatWrapping;
-  const skinBump = texLoader.load('/models/skin-bump.jpg');
-  skinBump.wrapS = skinBump.wrapT = THREE.RepeatWrapping;
-  // per-model muscle relief, baked through the mesh UVs
-  const anatomyMaps: Record<string, THREE.Texture> = {
-    '/models/human-body-male.obj': texLoader.load('/models/anatomy-male.jpg'),
-    '/models/human-body-female.obj': texLoader.load('/models/anatomy-female.jpg'),
+  // Gövde, iskelet ve malzemeler lib/body/ altında; dövme yüzeye köşe koordinatı olarak
+  // yazılıyor, bu yüzden model kımıldayınca onunla birlikte bükülüyor.
+  const T = (tr: string, en: string) => (document.documentElement.lang === 'en' ? en : tr);
+  const HINT = {
+    pick: T('Önce yukarıdan bir tasarım seçin ya da yükleyin.', 'First choose or upload a design above.'),
+    place: T('Modeli döndürüp dövmeyi koymak istediğiniz yere tıklayın.', 'Rotate the model and click where you want the tattoo.'),
+    ready: T('Tasarım hazır — modeli döndürüp yerleştirmek istediğiniz yere tıklayın.', 'Design ready — rotate the model and click where you want it.'),
+    again: T('Başka bir noktaya tıklayarak yeniden yerleştirebilirsiniz.', 'Click another spot to move it.'),
+    move: T('Modelin elini, dirseğini, dizini, ayağını, başını ya da göğsünü tutup sürükleyin.', 'Grab a hand, elbow, knee, foot, the head or the chest and drag it.'),
   };
+  /** Sahnede gövde 3 birim boyunda; model birimi 10 cm. */
+  const MODEL_SCALE = 3 / 16.7;
 
-  const skinMaterial = new THREE.MeshStandardMaterial({
-    color: 0xeccbb0,
-    map: skinColor,
-    bumpMap: skinBump,
-    bumpScale: 0.055,
-    roughness: 0.64,
-    metalness: 0.0,
-  });
+  let body: Body | null = null;
+  let poser: Poser | null = null;
+  let decalTexture: THREE.Texture | null = null;
+  let lastHit: Hit | null = null;
+  let textureAspect = 1;
+  let wanted = '';
+  const posers = new Map<Body, Poser>();
+  const texLoader = new THREE.TextureLoader();
 
-  // Smooth shading: the OBJ is unwelded, so computeVertexNormals() alone gives flat/faceted
-  // normals. Weld a position-only copy, average the normals there, then map them back onto
-  // the original geometry (which keeps its UV seams intact).
-  function applySmoothNormals(geo: THREE.BufferGeometry) {
-    const posAttr = geo.getAttribute('position') as THREE.BufferAttribute;
-    const posOnly = new THREE.BufferGeometry();
-    posOnly.setAttribute('position', posAttr.clone());
-    const welded = mergeVertices(posOnly, 1e-4);
-    welded.computeVertexNormals();
-    const wPos = welded.getAttribute('position') as THREE.BufferAttribute;
-    const wNor = welded.getAttribute('normal') as THREE.BufferAttribute;
-    const key = (x: number, y: number, z: number) =>
-      `${Math.round(x * 1e4)},${Math.round(y * 1e4)},${Math.round(z * 1e4)}`;
-    const lookup = new Map<string, [number, number, number]>();
-    for (let i = 0; i < wPos.count; i++) {
-      lookup.set(key(wPos.getX(i), wPos.getY(i), wPos.getZ(i)), [wNor.getX(i), wNor.getY(i), wNor.getZ(i)]);
-    }
-    const normals = new Float32Array(posAttr.count * 3);
-    for (let i = 0; i < posAttr.count; i++) {
-      const n = lookup.get(key(posAttr.getX(i), posAttr.getY(i), posAttr.getZ(i)));
-      if (n) {
-        normals[i * 3] = n[0];
-        normals[i * 3 + 1] = n[1];
-        normals[i * 3 + 2] = n[2];
-      }
-    }
-    geo.setAttribute('normal', new THREE.BufferAttribute(normals, 3));
-    welded.dispose();
-    posOnly.dispose();
+  // Ayakların altında yumuşak bir ışık havuzu: gölge buraya düşer, model havada durmaz.
+  {
+    const c = document.createElement('canvas');
+    c.width = c.height = 256;
+    const g = c.getContext('2d')!;
+    const r = g.createRadialGradient(128, 128, 0, 128, 128, 128);
+    r.addColorStop(0, 'rgba(255,255,255,0.95)');
+    r.addColorStop(0.45, 'rgba(255,255,255,0.5)');
+    r.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = r;
+    g.fillRect(0, 0, 256, 256);
+    const floor = new THREE.Mesh(
+      new THREE.PlaneGeometry(4.6, 4.6),
+      new THREE.MeshStandardMaterial({ color: 0x4a4036, roughness: 0.95, alphaMap: null, map: null, transparent: true, depthWrite: false })
+    );
+    (floor.material as THREE.MeshStandardMaterial).map = new THREE.CanvasTexture(c);
+    floor.rotation.x = -Math.PI / 2;
+    floor.position.y = -8.2 * MODEL_SCALE;
+    floor.receiveShadow = true;
+    scene.add(floor);
   }
 
-  let bodyGroup: THREE.Group | null = null;
-  const objLoader = new OBJLoader();
-  const modelCache = new Map<string, THREE.BufferGeometry>();
-  let currentModel = '';
-
-  function buildBody(geometry: THREE.BufferGeometry, keepView: boolean) {
-    if (bodyGroup) {
-      scene.remove(bodyGroup);
-      bodyGroup.traverse((c) => {
-        const m = c as THREE.Mesh;
-        if (m.isMesh && m.geometry !== geometry) m.geometry.dispose();
-      });
-    }
-    const anat = anatomyMaps[currentModel];
-    if (anat) {
-      skinMaterial.bumpMap = anat;
-      skinMaterial.bumpScale = 0.055;
-      skinMaterial.needsUpdate = true;
-    }
-
-    const group = new THREE.Group();
-    const mesh = new THREE.Mesh(geometry, skinMaterial);
-    group.add(mesh);
-    bodyMesh = mesh;
-
-    const box = new THREE.Box3().setFromObject(group);
-    const size = new THREE.Vector3();
-    const center = new THREE.Vector3();
-    box.getSize(size);
-    box.getCenter(center);
-    const scale = 3 / size.y;
-    group.scale.setScalar(scale);
-    group.position.set(-center.x * scale, -center.y * scale, -center.z * scale);
-    scene.add(group);
-    bodyGroup = group;
-
-    // a decal belongs to the previous surface — drop it on model change
-    if (decal) {
-      scene.remove(decal);
-      decal.geometry.dispose();
-      decal = null;
-    }
+  function showBody(next: Body) {
+    if (body) scene.remove(body.group);
+    next.group.scale.setScalar(MODEL_SCALE);
+    next.group.updateMatrixWorld(true);
+    let p = posers.get(next);
+    if (!p) posers.set(next, (p = new Poser(next)));
+    p.breathe = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (poser) p.copyFrom(poser);
+    scene.add(next.group);
+    body = next;
+    poser = p;
+    // dövme önceki gövdenin yüzeyine aitti
     lastHit = null;
-    placeHint.textContent = decalTexture
-      ? 'Modeli döndürüp dövmeyi koymak istediğiniz yere tıklayın.'
-      : 'Önce yukarıdan bir tasarım seçin ya da yükleyin.';
-
+    next.tattoo.uTattooOn.value = 0;
+    updateHint();
     loadingEl.hidden = true;
-    if (!keepView) setRegion('full', false);
   }
 
-  function loadModel(url: string, keepView = false) {
-    if (url === currentModel) return;
-    currentModel = url;
-    const cached = modelCache.get(url);
-    if (cached) {
-      buildBody(cached, keepView);
-      return;
-    }
+  function loadModel(url: string) {
+    if (url === wanted) return;
+    wanted = url;
     loadingEl.hidden = false;
-    loadingLabel.textContent = '3D model yükleniyor…';
-    objLoader.load(
-      url,
-      (obj) => {
-        let geo: THREE.BufferGeometry | null = null;
-        obj.traverse((child) => {
-          const m = child as THREE.Mesh;
-          if (m.isMesh && !geo) geo = m.geometry;
-        });
-        if (!geo) return;
-        applySmoothNormals(geo);
-        modelCache.set(url, geo);
-        buildBody(geo, keepView);
-      },
-      (evt) => {
-        if (evt.total) {
-          loadingLabel.textContent = `3D model yükleniyor… ${Math.round((evt.loaded / evt.total) * 100)}%`;
-        }
-      },
+    loadingLabel.textContent = T('3D model yükleniyor…', 'Loading 3D model…');
+    loadBody(url, (r) => {
+      loadingLabel.textContent = `${T('3D model yükleniyor…', 'Loading 3D model…')} ${Math.round(r * 100)}%`;
+    }).then(
+      (b) => url === wanted && showBody(b),
       () => {
-        loadingLabel.textContent = '3D model yüklenemedi. Sayfayı yenilemeyi deneyin.';
+        if (url !== wanted) return;
+        wanted = '';
+        loadingLabel.textContent = T('3D model yüklenemedi. Sayfayı yenilemeyi deneyin.', 'The 3D model could not be loaded. Try refreshing the page.');
       }
     );
   }
@@ -229,30 +178,36 @@
       if (btn.classList.contains('is-active')) return;
       document.querySelectorAll('.gender-btn').forEach((b) => b.classList.remove('is-active'));
       btn.classList.add('is-active');
-      loadModel(btn.dataset.model!, true);
+      loadModel(btn.dataset.model!);
     });
   });
 
-  loadModel('/models/human-body-female.obj');
+  loadModel(document.querySelector<HTMLButtonElement>('.gender-btn.is-active')!.dataset.model!);
 
   // ---------------------------------------------------------------- camera regions
-  type View = { pos: [number, number, number]; target: [number, number, number] };
-  const VIEWS: Record<string, View> = {
-    full: { pos: [0, 0.45, 5.6], target: [0, 0.05, 0] },
-    onkol: { pos: [0.95, 0.5, 1.25], target: [0.6, 0.36, 0] },
-    ustkol: { pos: [0.92, 0.86, 1.45], target: [0.33, 0.6, 0] },
-    gogus: { pos: [0, 0.62, 1.75], target: [0, 0.55, 0] },
-    sirt: { pos: [0, 0.6, -1.95], target: [0, 0.5, 0] },
-    bacak: { pos: [0.72, -0.78, 1.75], target: [0.12, -0.95, 0] },
+  // Kamera sabit noktalara değil, uzvun o anki yerine bakar — hangi duruşta olursa olsun.
+  type Region = { from: string; to: string; mix: number; dir: [number, number, number]; dist: number };
+  const REGIONS: Record<string, Region> = {
+    onkol: { from: 'lowerarm01L', to: 'wristL', mix: 0.5, dir: [0.5, 0.15, 1], dist: 1.75 },
+    ustkol: { from: 'upperarm01L', to: 'lowerarm01L', mix: 0.3, dir: [0.75, 0.2, 1], dist: 1.9 },
+    gogus: { from: 'spine01', to: 'neck01', mix: 0.35, dir: [0, 0.1, 1], dist: 2.2 },
+    sirt: { from: 'spine03', to: 'neck01', mix: 0.5, dir: [0, 0.12, -1], dist: 2.6 },
+    bacak: { from: 'lowerleg01L', to: 'footL', mix: 0.3, dir: [0.45, 0.12, 1], dist: 2.3 },
   };
 
   let anim: { from: THREE.Vector3; to: THREE.Vector3; fromT: THREE.Vector3; toT: THREE.Vector3; t: number } | null = null;
 
   function setRegion(key: string, animate = true) {
-    const v = VIEWS[key];
-    if (!v) return;
-    const to = new THREE.Vector3(...v.pos);
-    const toT = new THREE.Vector3(...v.target);
+    // dar (telefon) ekranda kollar da kadraja sığsın
+    const to = new THREE.Vector3(0, 0.35, 5.9 * Math.max(1, 0.8 / camera.aspect));
+    const toT = new THREE.Vector3(0, 0.02, 0);
+    const r = REGIONS[key];
+    if (r && body) {
+      const a = body.bones[r.from].getWorldPosition(new THREE.Vector3());
+      const b = body.bones[r.to].getWorldPosition(new THREE.Vector3());
+      toT.lerpVectors(a, b, r.mix);
+      to.set(...r.dir).setLength(r.dist).add(toT);
+    }
     if (!animate) {
       camera.position.copy(to);
       controls.target.copy(toT);
@@ -261,6 +216,8 @@
     }
     anim = { from: camera.position.clone(), to, fromT: controls.target.clone(), toT, t: 0 };
   }
+  camera.aspect = viewport.clientWidth / viewport.clientHeight || 1;
+  setRegion('full', false);
 
   document.querySelectorAll<HTMLButtonElement>('.region-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
@@ -270,56 +227,140 @@
     });
   });
 
-  // ---------------------------------------------------------------- decal
-  function buildDecal() {
-    if (!bodyMesh || !lastHit || !decalTexture) return;
-    if (decal) {
-      scene.remove(decal);
-      decal.geometry.dispose();
-      decal = null;
+  // ---------------------------------------------------------------- poses + moving limbs
+  let moveMode = false;
+  const handleLayer = document.getElementById('joint-handles') as HTMLElement;
+  const poseButtons = document.querySelectorAll<HTMLButtonElement>('.pose-btn');
+  const toolButtons = document.querySelectorAll<HTMLButtonElement>('.tool-btn');
+
+  function updateHint() {
+    placeHint.textContent = moveMode ? HINT.move : !decalTexture ? HINT.pick : lastHit ? HINT.again : HINT.place;
+  }
+
+  poseButtons.forEach((btn) =>
+    btn.addEventListener('click', () => {
+      poseButtons.forEach((b) => b.classList.toggle('is-active', b === btn));
+      poser?.setPose(btn.dataset.pose!, !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    })
+  );
+  toolButtons.forEach((btn) =>
+    btn.addEventListener('click', () => {
+      moveMode = btn.dataset.tool === 'move';
+      toolButtons.forEach((b) => {
+        b.classList.toggle('is-active', b === btn);
+        b.setAttribute('aria-pressed', String(b === btn));
+      });
+      handleLayer.hidden = !moveMode;
+      updateHint();
+    })
+  );
+
+  const dots = HANDLES.map((id) => {
+    const el = document.createElement('span');
+    el.className = 'joint-dot';
+    handleLayer.appendChild(el);
+    return { id, el, x: 0, y: 0, on: false };
+  });
+
+  function placeDots() {
+    if (!moveMode || !poser || !body) return;
+    const w = viewport.clientWidth, h = viewport.clientHeight;
+    camera.updateMatrixWorld(); // yoksa noktalar görüntü dönerken bir kare geride kalır
+    const p = new THREE.Vector3();
+    for (const d of dots) {
+      poser.handle(d.id, p).applyMatrix4(body.group.matrixWorld).project(camera);
+      d.x = (p.x * 0.5 + 0.5) * w;
+      d.y = (-p.y * 0.5 + 0.5) * h;
+      d.on = p.z < 1 && d.x > 0 && d.x < w && d.y > 0 && d.y < h;
+      d.el.style.transform = `translate(${d.x}px, ${d.y}px)`;
+      d.el.style.opacity = d.on ? '1' : '0';
     }
+  }
 
-    const sizeVal = Number(scaleInput.value) / 100; // 0.04 – 0.60
-    const w = sizeVal * 2.2;
-    const h = w / textureAspect;
+  // Gövdenin herhangi bir yerinden tutulabilir: baskın kemik hangi tutamağı oynatır?
+  const BONE_HANDLE: [RegExp, string][] = [
+    [/^(finger|wrist|lowerarm02)/, 'hand'], [/^(lowerarm01|upperarm)/, 'elbow'], [/^(foot|lowerleg02)/, 'foot'],
+    [/^(lowerleg01|upperleg)/, 'knee'], [/^(head|neck)/, 'head'], [/^(spine0[123]|clavicle|shoulder)/, 'chest'],
+  ];
+  function handleAt(e: PointerEvent): HandleId | null {
+    const rect = renderer.domElement.getBoundingClientRect();
+    const x = e.clientX - rect.left, y = e.clientY - rect.top;
+    let best: HandleId | null = null;
+    let bd = e.pointerType === 'mouse' ? 18 : 30;
+    for (const d of dots) {
+      const k = Math.hypot(d.x - x, d.y - y);
+      if (d.on && k < bd) { bd = k; best = d.id; }
+    }
+    if (best) return best;
+    const hit = pick(e);
+    if (!hit || !body) return null;
+    const g = body.skin.geometry;
+    const i = g.index!.getX(hit.tri * 3);
+    const name = body.skin.skeleton.bones[g.attributes.skinIndex.getX(i)].name;
+    const kind = BONE_HANDLE.find(([re]) => re.test(name))?.[1];
+    if (!kind) return null;
+    return (kind === 'head' || kind === 'chest' ? kind : kind + name.slice(-1)) as HandleId;
+  }
 
-    const orientation = new THREE.Euler();
-    const dummy = new THREE.Object3D();
-    dummy.position.copy(lastHit.point);
-    dummy.lookAt(lastHit.point.clone().add(lastHit.normal));
-    dummy.rotateZ(THREE.MathUtils.degToRad(Number(rotateInput.value)));
-    orientation.copy(dummy.rotation);
+  let grab: { id: HandleId; plane: THREE.Plane; offset: THREE.Vector3; pointer: number } | null = null;
+  const toModel = new THREE.Matrix4();
+  function pointerOnPlane(e: PointerEvent, plane: THREE.Plane) {
+    pointerToNDC(e);
+    raycaster.setFromCamera(pointer, camera);
+    return raycaster.ray.intersectPlane(plane, new THREE.Vector3());
+  }
+  // OrbitControls'tan önce çalışsın ki uzuv tutulunca sahne dönmesin
+  viewport.addEventListener(
+    'pointerdown',
+    (e) => {
+      if (!moveMode || !poser || !body || e.target !== renderer.domElement || !e.isPrimary || e.button) return;
+      const id = handleAt(e);
+      if (!id) return;
+      e.stopPropagation();
+      e.preventDefault();
+      const at = poser.handle(id).applyMatrix4(body.group.matrixWorld);
+      const plane = new THREE.Plane().setFromNormalAndCoplanarPoint(camera.getWorldDirection(new THREE.Vector3()), at);
+      const start = pointerOnPlane(e, plane);
+      if (!start) return;
+      grab = { id, plane, offset: at.sub(start), pointer: e.pointerId };
+      viewport.setPointerCapture(e.pointerId);
+      viewport.classList.add('is-grabbing');
+      dots.forEach((d) => d.el.classList.toggle('is-active', d.id === id));
+      poseButtons.forEach((b) => b.classList.remove('is-active'));
+    },
+    true
+  );
+  viewport.addEventListener('pointermove', (e) => {
+    if (!grab || e.pointerId !== grab.pointer || !poser || !body) return;
+    const p = pointerOnPlane(e, grab.plane);
+    if (p) poser.drag(grab.id, p.add(grab.offset).applyMatrix4(toModel.copy(body.group.matrixWorld).invert()), camera.position.z < 0 ? -1 : 1);
+  });
+  const release = () => {
+    grab = null;
+    viewport.classList.remove('is-grabbing');
+    dots.forEach((d) => d.el.classList.remove('is-active'));
+  };
+  viewport.addEventListener('pointerup', release);
+  viewport.addEventListener('pointercancel', release);
 
-    // Derinlik (Z), tasarımın kendi boyutuna göre büyüdükçe gövdenin önden
-    // arkaya kalınlığını (bilek/kol gibi ince bölgelerde bunu kolayca) aşıp
-    // kutunun karşı yüzeye kadar uzanmasına, dolayısıyla dövmenin örn. göbeğe
-    // konunca sırtta da belirmesine yol açıyordu. Üst sınır, modelin en ince
-    // yerinden (bilek) bile taşmayacak şekilde sabit tutuldu — model 3 birim
-    // boyunda ölçekleniyor, 0.12 gerçek bir bileğin çapından belirgin şekilde
-    // daha ince.
-    const decalDepth = Math.min(Math.max(w, h) * 1.6, 0.12);
-    const geo = new DecalGeometry(
-      bodyMesh,
-      lastHit.point,
-      orientation,
-      new THREE.Vector3(w, h, decalDepth)
-    );
+  // ---------------------------------------------------------------- tattoo
+  function pick(e: PointerEvent | MouseEvent): Hit | null {
+    if (!body) return null;
+    pointerToNDC(e);
+    raycaster.setFromCamera(pointer, camera);
+    const inv = toModel.copy(body.group.matrixWorld).invert();
+    const up = new THREE.Vector3().setFromMatrixColumn(camera.matrixWorld, 1).transformDirection(inv);
+    return pickSkin(body.skin, raycaster.ray.clone().applyMatrix4(inv), up);
+  }
 
-    const mat = new THREE.MeshStandardMaterial({
-      map: decalTexture,
-      transparent: true,
-      opacity: Number(opacityInput.value) / 100,
-      depthTest: true,
-      depthWrite: false,
-      polygonOffset: true,
-      polygonOffsetFactor: -6,
-      roughness: 0.85,
-      metalness: 0,
-    });
-
-    decal = new THREE.Mesh(geo, mat);
-    scene.add(decal);
-    placeHint.textContent = 'Başka bir noktaya tıklayarak yeniden yerleştirebilirsiniz.';
+  function buildDecal() {
+    if (!body || !lastHit || !decalTexture) return;
+    const w = ((Number(scaleInput.value) / 100) * 2.2) / MODEL_SCALE;
+    layTattoo(body.skin, lastHit, w, w / textureAspect, Number(rotateInput.value));
+    body.tattoo.uTattoo.value = decalTexture;
+    body.tattoo.uTattooOpacity.value = Number(opacityInput.value) / 100;
+    body.tattoo.uTattooOn.value = 1;
+    updateHint();
   }
 
   function setDesign(url: string) {
@@ -329,7 +370,7 @@
       decalTexture = tex;
       textureAspect = (tex.image as HTMLImageElement).width / (tex.image as HTMLImageElement).height || 1;
       if (lastHit) buildDecal();
-      else placeHint.textContent = 'Tasarım hazır — modeli döndürüp yerleştirmek istediğiniz yere tıklayın.';
+      else placeHint.textContent = HINT.ready;
     });
   }
 
@@ -442,20 +483,14 @@
       now - lastClick.t < 320 && Math.hypot(e.clientX - lastClick.x, e.clientY - lastClick.y) < 12;
     lastClick = { x: e.clientX, y: e.clientY, t: now };
     if (isDouble) return;
-    if (!bodyMesh || !decalTexture) {
-      if (!decalTexture) placeHint.textContent = 'Önce yukarıdan bir tasarım seçin ya da yükleyin.';
+    if (moveMode || !body) return;
+    if (!decalTexture) {
+      placeHint.textContent = HINT.pick;
       return;
     }
-    const rect = renderer.domElement.getBoundingClientRect();
-    pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-    pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
-    raycaster.setFromCamera(pointer, camera);
-    const hits = raycaster.intersectObject(bodyMesh, false);
-    if (!hits.length) return;
-    const hit = hits[0];
-    const normal = hit.face ? hit.face.normal.clone() : new THREE.Vector3(0, 0, 1);
-    normal.transformDirection(bodyMesh.matrixWorld);
-    lastHit = { point: hit.point.clone(), normal };
+    const hit = pick(e);
+    if (!hit) return;
+    lastHit = hit;
     buildDecal();
   });
 
@@ -507,12 +542,9 @@
 
   renderer.domElement.addEventListener('dblclick', (e) => {
     e.preventDefault();
-    if (!bodyMesh) return;
-    pointerToNDC(e);
-    raycaster.setFromCamera(pointer, camera);
-    const hits = raycaster.intersectObject(bodyMesh, false);
-
-    if (!hits.length) {
+    if (!body) return;
+    const hit = pick(e);
+    if (!hit) {
       // double click on the backdrop pulls back out to the selected region
       const active = document.querySelector('.region-btn.is-active') as HTMLElement | null;
       setRegion(active?.dataset.region ?? 'full');
@@ -520,7 +552,7 @@
     }
 
     // keep the current viewing angle, but orbit around — and move close to — the clicked spot
-    const p = hits[0].point.clone();
+    const p = hit.posed.applyMatrix4(body.group.matrixWorld);
     const dir = camera.position.clone().sub(controls.target).normalize();
     const dist = THREE.MathUtils.clamp(
       camera.position.distanceTo(controls.target) * 0.5,
@@ -538,17 +570,13 @@
 
   [scaleInput, rotateInput].forEach((el) => el.addEventListener('input', buildDecal));
   opacityInput.addEventListener('input', () => {
-    if (decal) (decal.material as THREE.MeshStandardMaterial).opacity = Number(opacityInput.value) / 100;
+    if (body) body.tattoo.uTattooOpacity.value = Number(opacityInput.value) / 100;
   });
 
   clearBtn.addEventListener('click', () => {
-    if (decal) {
-      scene.remove(decal);
-      decal.geometry.dispose();
-      decal = null;
-    }
+    if (body) body.tattoo.uTattooOn.value = 0;
     lastHit = null;
-    placeHint.textContent = 'Modeli döndürüp dövmeyi koymak istediğiniz yere tıklayın.';
+    updateHint();
   });
 
   shotBtn.addEventListener('click', () => {
@@ -578,8 +606,14 @@
   }
   resize();
 
-  function tick() {
+  let last = performance.now();
+  function tick(now = performance.now()) {
     requestAnimationFrame(tick);
+    // fotoğraf modunda ya da sekme arkadayken boşuna çizme
+    if (!viewport.clientWidth) return;
+    const dt = Math.min((now - last) / 1000, 0.1);
+    last = now;
+    poser?.update(dt, now / 1000);
     if (anim) {
       anim.t = Math.min(1, anim.t + 0.045);
       const e = 1 - Math.pow(1 - anim.t, 3);
@@ -588,9 +622,16 @@
       if (anim.t >= 1) anim = null;
     }
     controls.update();
+    rig.rotation.y = controls.getAzimuthalAngle();
+    placeDots();
     renderer.render(scene, camera);
   }
   tick();
+
+  // yalnızca geliştirme sunucusunda: ayar yaparken konsoldan kamera/poz denemek için
+  if (import.meta.env.DEV) {
+    Object.assign(window, { __bia: { camera, controls, scene, poser: () => poser, body: () => body, view(p: number[], t: number[]) { anim = null; camera.position.fromArray(p); controls.target.fromArray(t); controls.update(); } } });
+  }
 
   // ============================================================ PHOTO MODE
   // Aynı fikir (Three.js DecalGeometry ile eğri bir yüzeye doku projeksiyonu),

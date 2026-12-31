@@ -1,64 +1,262 @@
 {
   "templates": [
     {
-      "image": "/images/tattoo-templates/mandala.png",
-      "label": "Mandala",
-      "labelEn": "Mandala"
+      "image": "/images/tattoo-templates/aslan-portre.png",
+      "label": "Aslan Portresi",
+      "labelEn": "Lion Portrait",
+      "category": "hayvan"
     },
     {
-      "image": "/images/tattoo-templates/pusula.png",
+      "image": "/images/tattoo-templates/mandala-lotus.png",
+      "label": "Lotus Mandala",
+      "labelEn": "Lotus Mandala",
+      "category": "mandala"
+    },
+    {
+      "image": "/images/tattoo-templates/gul.png",
+      "label": "Gül",
+      "labelEn": "Rose",
+      "category": "cicek"
+    },
+    {
+      "image": "/images/tattoo-templates/kartal.png",
+      "label": "Kartal",
+      "labelEn": "Eagle",
+      "category": "hayvan"
+    },
+    {
+      "image": "/images/tattoo-templates/dag-orman.png",
+      "label": "Dağ ve Orman",
+      "labelEn": "Mountain & Forest",
+      "category": "doga"
+    },
+    {
+      "image": "/images/tattoo-templates/pusula-ruzgargulu.png",
       "label": "Pusula",
-      "labelEn": "Compass"
+      "labelEn": "Compass Rose",
+      "category": "sembol"
     },
     {
-      "image": "/images/tattoo-templates/ay-yildiz.png",
-      "label": "Ay ve Yıldız",
-      "labelEn": "Moon & Star"
+      "image": "/images/tattoo-templates/kurt.png",
+      "label": "Kurt",
+      "labelEn": "Wolf",
+      "category": "hayvan"
     },
     {
-      "image": "/images/tattoo-templates/kuslar.png",
-      "label": "Kuşlar",
-      "labelEn": "Birds"
+      "image": "/images/tattoo-templates/ahtapot.png",
+      "label": "Ahtapot",
+      "labelEn": "Octopus",
+      "category": "hayvan"
     },
     {
-      "image": "/images/tattoo-templates/dag-manzara.png",
-      "label": "Dağ Manzarası",
-      "labelEn": "Mountain Landscape"
-    },
-    {
-      "image": "/images/tattoo-templates/gunes.png",
-      "label": "Güneş",
-      "labelEn": "Sun"
-    },
-    {
-      "image": "/images/tattoo-templates/kelebek.png",
+      "image": "/images/tattoo-templates/kelebek-ince.png",
       "label": "Kelebek",
-      "labelEn": "Butterfly"
+      "labelEn": "Butterfly",
+      "category": "hayvan"
     },
     {
-      "image": "/images/tattoo-templates/tuy.png",
-      "label": "Tüy",
-      "labelEn": "Feather"
+      "image": "/images/tattoo-templates/ejderha.png",
+      "label": "Ejderha",
+      "labelEn": "Dragon",
+      "category": "hayvan"
     },
     {
-      "image": "/images/tattoo-templates/dalga.png",
-      "label": "Dalga",
-      "labelEn": "Wave"
-    },
-    {
-      "image": "/images/tattoo-templates/ok.png",
-      "label": "Ok",
-      "labelEn": "Arrow"
-    },
-    {
-      "image": "/images/tattoo-templates/yilan.png",
+      "image": "/images/tattoo-templates/yilan-siyah.png",
       "label": "Yılan",
-      "labelEn": "Snake"
+      "labelEn": "Snake",
+      "category": "hayvan"
     },
     {
-      "image": "/images/tattoo-templates/kalp-atisi.png",
-      "label": "Kalp Atışı",
-      "labelEn": "Heartbeat"
+      "image": "/images/tattoo-templates/cingirakli-yilan.png",
+      "label": "Çıngıraklı Yılan",
+      "labelEn": "Rattlesnake",
+      "category": "hayvan"
+    },
+    {
+      "image": "/images/tattoo-templates/sakayik.png",
+      "label": "Şakayık",
+      "labelEn": "Peony",
+      "category": "cicek"
+    },
+    {
+      "image": "/images/tattoo-templates/geyik.png",
+      "label": "Geyik Portresi",
+      "labelEn": "Stag Portrait",
+      "category": "hayvan"
+    },
+    {
+      "image": "/images/tattoo-templates/kolibri.png",
+      "label": "Kolibri",
+      "labelEn": "Hummingbird",
+      "category": "hayvan"
+    },
+    {
+      "image": "/images/tattoo-templates/baykus.png",
+      "label": "Baykuş",
+      "labelEn": "Owl",
+      "category": "hayvan"
+    },
+    {
+      "image": "/images/tattoo-templates/akrep.png",
+      "label": "Akrep",
+      "labelEn": "Scorpion",
+      "category": "hayvan"
+    },
+    {
+      "image": "/images/tattoo-templates/karga.png",
+      "label": "Karga",
+      "labelEn": "Crow",
+      "category": "hayvan"
+    },
+    {
+      "image": "/images/tattoo-templates/jaguar.png",
+      "label": "Jaguar",
+      "labelEn": "Jaguar",
+      "category": "hayvan"
+    },
+    {
+      "image": "/images/tattoo-templates/tilki.png",
+      "label": "Tilki",
+      "labelEn": "Fox",
+      "category": "hayvan"
+    },
+    {
+      "image": "/images/tattoo-templates/grifon.png",
+      "label": "Grifon",
+      "labelEn": "Griffin",
+      "category": "hayvan"
+    },
+    {
+      "image": "/images/tattoo-templates/ari.png",
+      "label": "Arı",
+      "labelEn": "Bee",
+      "category": "hayvan"
+    },
+    {
+      "image": "/images/tattoo-templates/yusufcuk.png",
+      "label": "Yusufçuk",
+      "labelEn": "Dragonfly",
+      "category": "hayvan"
+    },
+    {
+      "image": "/images/tattoo-templates/denizati.png",
+      "label": "Denizatı",
+      "labelEn": "Seahorse",
+      "category": "hayvan"
+    },
+    {
+      "image": "/images/tattoo-templates/cekic-kopekbaligi.png",
+      "label": "Çekiç Başlı Köpekbalığı",
+      "labelEn": "Hammerhead Shark",
+      "category": "hayvan"
+    },
+    {
+      "image": "/images/tattoo-templates/kugu.png",
+      "label": "Kuğu",
+      "labelEn": "Swan",
+      "category": "hayvan"
+    },
+    {
+      "image": "/images/tattoo-templates/turna.png",
+      "label": "Turna",
+      "labelEn": "Crane",
+      "category": "hayvan"
+    },
+    {
+      "image": "/images/tattoo-templates/kir-cicekleri.png",
+      "label": "Kır Çiçekleri",
+      "labelEn": "Wildflowers",
+      "category": "cicek"
+    },
+    {
+      "image": "/images/tattoo-templates/lavanta.png",
+      "label": "Lavanta",
+      "labelEn": "Lavender",
+      "category": "cicek"
+    },
+    {
+      "image": "/images/tattoo-templates/gelincik.png",
+      "label": "Gelincik",
+      "labelEn": "Poppy",
+      "category": "cicek"
+    },
+    {
+      "image": "/images/tattoo-templates/lale.png",
+      "label": "Lale",
+      "labelEn": "Tulip",
+      "category": "cicek"
+    },
+    {
+      "image": "/images/tattoo-templates/papatya.png",
+      "label": "Papatya",
+      "labelEn": "Daisy",
+      "category": "cicek"
+    },
+    {
+      "image": "/images/tattoo-templates/zeytin-dali.png",
+      "label": "Zeytin Dalı",
+      "labelEn": "Olive Branch",
+      "category": "cicek"
+    },
+    {
+      "image": "/images/tattoo-templates/mandala-nokta.png",
+      "label": "Nokta Mandala",
+      "labelEn": "Dotwork Mandala",
+      "category": "mandala"
+    },
+    {
+      "image": "/images/tattoo-templates/yasam-cicegi.png",
+      "label": "Yaşam Çiçeği",
+      "labelEn": "Flower of Life",
+      "category": "mandala"
+    },
+    {
+      "image": "/images/tattoo-templates/unalome-lotus.png",
+      "label": "Unalome ve Lotus",
+      "labelEn": "Unalome & Lotus",
+      "category": "mandala"
+    },
+    {
+      "image": "/images/tattoo-templates/gunes-isinli.png",
+      "label": "Güneş",
+      "labelEn": "Sun",
+      "category": "doga"
+    },
+    {
+      "image": "/images/tattoo-templates/ay-evreleri.png",
+      "label": "Ay Evreleri",
+      "labelEn": "Moon Phases",
+      "category": "doga"
+    },
+    {
+      "image": "/images/tattoo-templates/firkateyn.png",
+      "label": "Yelkenli Savaş Gemisi",
+      "labelEn": "Tall Ship",
+      "category": "sembol"
+    },
+    {
+      "image": "/images/tattoo-templates/isikli-goz.png",
+      "label": "Işıklı Göz",
+      "labelEn": "Radiant Eye",
+      "category": "sembol"
+    },
+    {
+      "image": "/images/tattoo-templates/ok-bezemeli.png",
+      "label": "Bezemeli Ok",
+      "labelEn": "Ornate Arrow",
+      "category": "sembol"
+    },
+    {
+      "image": "/images/tattoo-templates/kol-bandi.png",
+      "label": "Kol Bandı",
+      "labelEn": "Armband",
+      "category": "sembol"
+    },
+    {
+      "image": "/images/tattoo-templates/hancer.png",
+      "label": "Hançer",
+      "labelEn": "Dagger",
+      "category": "sembol"
     }
   ]
 }

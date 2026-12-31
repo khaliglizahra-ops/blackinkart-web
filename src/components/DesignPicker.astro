@@ -1,0 +1,125 @@
+---
+/** Hazır dövme tasarımları: stile göre süzülen ızgara. 3D ve fotoğraf modunda ortak. */
+import fs from 'node:fs';
+import { langFromPath } from '../i18n/config';
+import templateData from '../data/templates.json';
+
+interface Props { gridId: string }
+const { gridId } = Astro.props;
+const en = langFromPath(Astro.url.pathname) === 'en';
+
+type Design = { image: string; label: string; labelEn?: string; category?: string };
+const CATEGORIES: Record<string, [string, string]> = {
+  hayvan: ['Hayvanlar', 'Animals'],
+  cicek: ['Çiçekler', 'Flowers'],
+  mandala: ['Mandala', 'Mandala'],
+  doga: ['Doğa ve Gökyüzü', 'Nature & Sky'],
+  sembol: ['Semboller', 'Symbols'],
+};
+const designs = (templateData.templates as Design[]).map((d) => {
+  // küçük resim varsa ızgarada o; panelden yüklenen yeni tasarımda asıl dosya
+  const thumb = d.image.replace(/\/([^/]+)\.png$/, '/kucuk/$1.webp');
+  return { ...d, name: (en && d.labelEn) || d.label, thumb: fs.existsSync(`public${thumb}`) ? thumb : d.image };
+});
+const used = Object.entries(CATEGORIES).filter(([k]) => designs.some((d) => d.category === k));
+---
+
+<div class="design-picker" data-design-picker>
+  <div class="cat-bar" role="group" aria-label={en ? 'Design style' : 'Tasarım türü'}>
+    <button type="button" class="cat-btn is-active" data-cat="" aria-pressed="true">{en ? 'All' : 'Tümü'} <span>{designs.length}</span></button>
+    {used.map(([k, l]) => (
+      <button type="button" class="cat-btn" data-cat={k} aria-pressed="false">{l[en ? 1 : 0]}</button>
+    ))}
+  </div>
+  <div class="template-grid" id={gridId}>
+    {designs.map((d) => (
+      <button type="button" class="tpl-btn" data-src={d.image} data-cat={d.category ?? ''} title={d.name}>
+        <img src={d.thumb} alt={d.name} width="200" height="200" loading="lazy" decoding="async" />
+      </button>
+    ))}
+  </div>
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-design-picker]').forEach((root) => {
+    const cats = root.querySelectorAll<HTMLButtonElement>('.cat-btn');
+    const grid = root.querySelector<HTMLElement>('.template-grid')!;
+    cats.forEach((btn) =>
+      btn.addEventListener('click', () => {
+        cats.forEach((b) => {
+          b.classList.toggle('is-active', b === btn);
+          b.setAttribute('aria-pressed', String(b === btn));
+        });
+        grid.querySelectorAll<HTMLElement>('.tpl-btn').forEach((b) => {
+          b.hidden = !!btn.dataset.cat && b.dataset.cat !== btn.dataset.cat;
+        });
+        grid.scrollTop = 0;
+      })
+    );
+  });
+</script>
+
+<style>
+  .cat-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    margin-bottom: 0.8rem;
+  }
+  .cat-btn {
+    padding: 0.38rem 0.75rem;
+    border: 1px solid var(--color-hairline);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--color-ivory-dim);
+    font-size: 0.76rem;
+    cursor: pointer;
+    transition: border-color var(--dur-fast), color var(--dur-fast), background var(--dur-fast);
+  }
+  .cat-btn:hover {
+    border-color: var(--color-gold-35);
+    color: var(--color-ivory);
+  }
+  .cat-btn.is-active {
+    background: var(--color-gold);
+    border-color: var(--color-gold);
+    color: #150f00;
+  }
+  .cat-btn span {
+    opacity: 0.65;
+  }
+  .template-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(5.4rem, 1fr));
+    gap: 0.5rem;
+    max-height: 25rem;
+    padding: 0.2rem 0.35rem 0.2rem 0.2rem;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-gold-35) transparent;
+  }
+  .tpl-btn {
+    aspect-ratio: 1;
+    padding: 0.4rem;
+    background: #f4f1ea;
+    border: 1px solid transparent;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: transform var(--dur-fast) var(--ease-out), border-color var(--dur-fast);
+  }
+  .tpl-btn[hidden] {
+    display: none;
+  }
+  .tpl-btn img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  .tpl-btn:hover {
+    transform: translateY(-2px);
+  }
+  .tpl-btn.is-active {
+    border-color: var(--color-gold);
+    box-shadow: 0 0 0 2px var(--color-gold-35);
+  }
+</style>

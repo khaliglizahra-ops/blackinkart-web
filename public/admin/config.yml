@@ -442,6 +442,17 @@ collections:
             summary: '{{fields.label}}'
             fields:
               - { name: label, label: Tasarım adı, widget: string }
+              - { name: labelEn, label: Tasarım adı (İngilizce), widget: string, required: false }
+              - name: category
+                label: Tür
+                widget: select
+                required: false
+                options:
+                  - { label: Hayvanlar, value: hayvan }
+                  - { label: Çiçekler, value: cicek }
+                  - { label: Mandala, value: mandala }
+                  - { label: Doğa ve Gökyüzü, value: doga }
+                  - { label: Semboller, value: sembol }
               - { name: image, label: Tasarım görseli (şeffaf PNG), widget: image, hint: 'Arka planı şeffaf PNG yükleyin; siyah çizgili tasarımlar en iyi sonucu verir.' }
 
   # ----------------------------------------------------------------- SANATÇILAR

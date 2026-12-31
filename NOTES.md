@@ -120,6 +120,21 @@ Ziyaretçi hazır bir tasarım seçiyor ya da kendi tasarımını yüklüyor, 3D
 istediği bölgeye tıklıyor; dövme modelin yüzeyine (decal olarak) sarılıyor. Boyut, açı ve opaklık
 ayarlanabiliyor, sonuç PNG olarak indirilebiliyor.
 
+- **Şu anki model (31 Aralık 2026): hareketli heykel.** Gerçek insan gibi değil, klasik taş heykel gibi
+  bir figür (Hüseyin'in kararı); kas, kemik, bel ve kalça biçimi tam, yalnızca mahrem ayrıntı
+  silinmiş. Gövdeyi topluca yumuşatma: denendi, formu yok etti ve reddedildi. Kadın/erkek
+  dosyaları `public/models/body-female.glb` ve `body-male.glb`; üreten betik
+  `python3 tools/movable-bodies/build.py` (mahrem ayrıntı `soften()`, göz kapağı `eyelids()` içinde).
+  Beden biçimi MakeHuman'ın atletik hedeflerinden gelir (`tools/body-source/t_base_*`, `t_male`, `t_female`,
+  `t_prop_*`; CC0), oranlar `SEX` sözlüğünde. Betik MakeHuman'ın CC0
+  iskelet dosyalarını ister: `default.mhskel` ve `default_weights.mhw`, varsayılan yer
+  `~/Downloads/Claude/makehuman-assets/rig/`, başka yer için `MH_ASSETS=...`.
+- **Hareket:** `src/lib/body/poser.ts`. 6 hazır duruş (`POSES`) ve "Vücudu hareket ettir" modunda
+  sürüklenen eklemler. Dirsek ve diz yalnızca doğal yönde bükülür.
+- **Dövme:** `src/lib/body/tattoo.ts`. Tasarım yüzey boyunca yürütülerek seriliyor (DecalGeometry
+  değil), bu yüzden kolu sarıyor ve model hareket edince onunla birlikte gidiyor.
+- Aşağıdaki kalın başlıklı model/kas/oran notları **önceki** mankene aittir; heykel onu kullanmaz.
+
 - **3D model:** MakeHuman temel gövde meshi — **CC0 lisanslı** (ticari kullanım serbest, atıf
   gerekmez). Kaynak: `makehumancommunity/makehuman`. Sadece `body` grubu ayıklanıp
   `public/models/human-body.obj` olarak kaydedildi. Model, anatomik bir manken (yüz/uzuv detayı
@@ -174,11 +189,14 @@ ayarlanabiliyor, sonuç PNG olarak indirilebiliyor.
   bandı genişliği gibi ortak parametreler cinsiyete göre ayrıldı). Değişiklik sonrası
   `git diff` ile doğrulanmalı.
 - **Cilt dokusu:** `public/models/skin-color.jpg` + `skin-bump.jpg` — prosedürel olarak üretildi.
-- **Hazır tasarımlar:** `public/images/tattoo-templates/*.png` (12 adet) — sıfırdan çizilen vektör
-  benzeri flash tasarımlar. Stüdyonun kendi flash çizimleri hazır olduğunda yönetim panelindeki
-  **3D Hazır Tasarımlar** bölümünden değiştirilebilir/eklenebilir (dosya karşılığı
-  `src/data/templates.json`). Şeffaf arka planlı PNG yüklemek gerekir; bu klasördeki dosyalar
-  görsel optimizasyonundan bilerek muaf tutulur, şeffaflıkları bozulmasın diye.
+- **Hazır tasarımlar (31 Aralık 2026'da yenilendi):** 43 tasarım, türe göre süzülüyor
+  (`src/components/DesignPicker.astro`, veri `src/data/templates.json`). Bir kısmı bizim çizimimiz
+  (`tools/tattoo-designs/draw.py`), bir kısmı Pearson Scott Foresman arşivinden **kamu malı** gravür
+  (Wikimedia Commons, dosya adları `designs.mjs` içinde). Yeniden üretme: `tools/tattoo-designs/build.mjs`
+  başındaki komutlar; dikkat, `templates.json` baştan yazılır. Panelde **3D Hazır Tasarımlar**
+  bölümünden tasarım eklenebilir (şeffaf arka planlı PNG, isteğe bağlı tür ve İngilizce ad). Bu klasör
+  görsel optimizasyonundan bilerek muaf. İlk 12 basit tasarımın dosyaları klasörde duruyor, sayfada
+  kullanılmıyor.
 - **Kendi tasarımını yükleme:** arka plan kaldırma `@imgly/background-removal` ile **tamamen
   tarayıcıda** yapılır; fotoğraf sunucuya gitmez. İlk kullanımda ~40 MB model dosyası indirilir.
 - **Gezinme:** sürükle = döndür, tekerlek (imleç görüntüleyicinin üzerindeyken) / + − düğmeleri /

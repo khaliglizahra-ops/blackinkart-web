@@ -7,9 +7,7 @@ const t = useTranslations(lang);
 const L = (tr: string, en: string) => (lang === 'en' ? en : tr);
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import Breadcrumbs from '../Breadcrumbs.astro';
-import templateData from '../../data/templates.json';
-
-const templates = templateData.templates;
+import DesignPicker from '../DesignPicker.astro';
 
 const regions = [
   { key: 'full', label: L('Tam Vücut', 'Full Body') },
@@ -18,6 +16,15 @@ const regions = [
   { key: 'gogus', label: L('Göğüs', 'Chest') },
   { key: 'sirt', label: L('Sırt', 'Back') },
   { key: 'bacak', label: L('Bacak / Baldır', 'Leg / Calf') },
+];
+
+const poses = [
+  { key: 'dogal', label: L('Doğal', 'Natural') },
+  { key: 'acik', label: L('Kollar Açık', 'Arms Out') },
+  { key: 'onkol', label: L('Ön Kolu Göster', 'Show Forearm') },
+  { key: 'bel', label: L('Eller Belde', 'Hands on Hips') },
+  { key: 'yukari', label: L('Kol Yukarıda', 'Arm Raised') },
+  { key: 'adim', label: L('Yürüyüş', 'Walking') },
 ];
 ---
 
@@ -67,10 +74,15 @@ const regions = [
         <!-- 3D viewport -->
         <div class="viewport-col">
           <div class="gender-switch" role="group" aria-label={L('Model seçimi', 'Model selection')}>
-            <button type="button" class="gender-btn is-active" data-model="/models/human-body-female.obj">{L('Kadın', 'Female')}</button>
-            <button type="button" class="gender-btn" data-model="/models/human-body-male.obj">{L('Erkek', 'Male')}</button>
+            <button type="button" class="gender-btn is-active" data-model="/models/body-female.glb">{L('Kadın', 'Female')}</button>
+            <button type="button" class="gender-btn" data-model="/models/body-male.glb">{L('Erkek', 'Male')}</button>
+          </div>
+          <div class="tool-switch" role="group" aria-label={L('Tıklama ne yapsın', 'What clicking does')}>
+            <button type="button" class="tool-btn is-active" data-tool="place" aria-pressed="true">{L('Dövme yerleştir', 'Place tattoo')}</button>
+            <button type="button" class="tool-btn" data-tool="move" aria-pressed="false">{L('Vücudu hareket ettir', 'Move the body')}</button>
           </div>
           <div class="viewport" id="viewport">
+            <div class="joint-handles" id="joint-handles" aria-hidden="true" hidden></div>
             <div class="loading" id="loading">
               <div class="spinner"></div>
               <span id="loading-label">{L('3D model yükleniyor…', 'Loading 3D model…')}</span>
@@ -93,6 +105,13 @@ const regions = [
             </p>
           </div>
 
+          <p class="bar-label">{L('Duruş', 'Pose')}</p>
+          <div class="region-bar">
+            {poses.map((p, i) => (
+              <button type="button" class="pose-btn" class:list={[{ 'is-active': i === 0 }]} data-pose={p.key}>{p.label}</button>
+            ))}
+          </div>
+          <p class="bar-label">{L('Yakınlaş', 'Zoom to')}</p>
           <div class="region-bar">
             {regions.map((r, i) => (
               <button type="button" class="region-btn" class:list={[{ 'is-active': i === 0 }]} data-region={r.key}>
@@ -106,13 +125,7 @@ const regions = [
         <aside class="panel">
           <div class="panel-block">
             <h2>{L('1. Tasarım seçin', '1. Choose a design')}</h2>
-            <div class="template-grid" id="template-grid">
-              {templates.map((t) => (
-                <button type="button" class="tpl-btn" data-src={t.image} title={lang === 'en' && (t as any).labelEn ? (t as any).labelEn : t.label}>
-                  <img src={t.image} alt={lang === 'en' && (t as any).labelEn ? (t as any).labelEn : t.label} loading="lazy" />
-                </button>
-              ))}
-            </div>
+            <DesignPicker gridId="template-grid" />
 
             <label class="upload-drop" id="upload-drop" for="tattoo-file">
               <input type="file" id="tattoo-file" accept="image/*" hidden />
@@ -185,13 +198,7 @@ const regions = [
         <aside class="panel">
           <div class="panel-block">
             <h2>{L('1. Tasarım seçin', '1. Choose a design')}</h2>
-            <div class="template-grid" id="template-grid-p">
-              {templates.map((tpl) => (
-                <button type="button" class="tpl-btn" data-src={tpl.image} title={lang === 'en' && (tpl as any).labelEn ? (tpl as any).labelEn : tpl.label}>
-                  <img src={tpl.image} alt={lang === 'en' && (tpl as any).labelEn ? (tpl as any).labelEn : tpl.label} loading="lazy" />
-                </button>
-              ))}
-            </div>
+            <DesignPicker gridId="template-grid-p" />
 
             <label class="upload-drop" id="upload-drop-p" for="tattoo-file-p">
               <input type="file" id="tattoo-file-p" accept="image/*" hidden />
@@ -412,7 +419,8 @@ const regions = [
     min-width: 0;
   }
 
-  .gender-switch {
+  .gender-switch,
+  .tool-switch {
     display: inline-flex;
     gap: 0.3rem;
     padding: 0.3rem;
@@ -422,7 +430,8 @@ const regions = [
     background: var(--color-ink-950);
   }
 
-  .gender-btn {
+  .gender-btn,
+  .tool-btn {
     font-family: var(--font-body);
     font-size: 0.78rem;
     font-weight: 600;
@@ -435,11 +444,13 @@ const regions = [
     transition: background var(--dur-fast), color var(--dur-fast);
   }
 
-  .gender-btn:hover {
+  .gender-btn:hover,
+  .tool-btn:hover {
     color: var(--color-ivory);
   }
 
-  .gender-btn.is-active {
+  .gender-btn.is-active,
+  .tool-btn.is-active {
     background: var(--color-gold);
     color: #150f00;
   }
@@ -576,6 +587,46 @@ const regions = [
     }
   }
 
+  .gender-switch {
+    margin-right: 0.6rem;
+  }
+
+  .bar-label {
+    margin: 1rem 0 -0.4rem;
+    font-size: 0.78rem;
+    color: var(--color-ivory-faint);
+  }
+
+  /* Tutamaklar tıklamayı engellemez; tutma işi görüntüleyicide çözülüyor. */
+  .joint-handles {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .joint-handles[hidden] {
+    display: none;
+  }
+
+  .joint-handles :global(.joint-dot) {
+    position: absolute;
+    left: -9px;
+    top: -9px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 2px solid var(--color-gold);
+    background: rgba(5, 5, 5, 0.35);
+  }
+
+  .joint-handles :global(.joint-dot.is-active) {
+    background: var(--color-gold);
+  }
+
+  .viewport.is-grabbing {
+    cursor: grabbing;
+  }
+
   .region-bar {
     display: flex;
     flex-wrap: wrap;
@@ -583,7 +634,8 @@ const regions = [
     margin-top: 0.9rem;
   }
 
-  .region-btn {
+  .region-btn,
+  .pose-btn {
     font-family: var(--font-body);
     font-size: 0.78rem;
     font-weight: 600;
@@ -596,12 +648,14 @@ const regions = [
     transition: border-color var(--dur-fast), color var(--dur-fast), background var(--dur-fast);
   }
 
-  .region-btn:hover {
+  .region-btn:hover,
+  .pose-btn:hover {
     border-color: var(--color-gold-35);
     color: var(--color-ivory);
   }
 
-  .region-btn.is-active {
+  .region-btn.is-active,
+  .pose-btn.is-active {
     background: var(--color-gold);
     border-color: var(--color-gold);
     color: #150f00;
@@ -623,37 +677,6 @@ const regions = [
   .panel-block h2 {
     font-size: 1.05rem;
     margin-bottom: 0.9rem;
-  }
-
-  .template-grid {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 0.5rem;
-  }
-
-  .tpl-btn {
-    aspect-ratio: 1;
-    padding: 0.3rem;
-    background: #f4f1ea;
-    border: 1px solid transparent;
-    border-radius: var(--radius-sm);
-    cursor: pointer;
-    transition: transform var(--dur-fast) var(--ease-out), border-color var(--dur-fast);
-  }
-
-  .tpl-btn img {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-  }
-
-  .tpl-btn:hover {
-    transform: translateY(-2px);
-  }
-
-  .tpl-btn.is-active {
-    border-color: var(--color-gold);
-    box-shadow: 0 0 0 2px var(--color-gold-35);
   }
 
   .upload-drop {
